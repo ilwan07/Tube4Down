@@ -14,10 +14,10 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: "3.14"
 
@@ -62,7 +62,7 @@ jobs:
 
       # Always upload as a workflow artifact
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Tube4Down-Windows-${{ steps.set_version.outputs.app_version }}
           path: dist_installer/*
@@ -70,7 +70,7 @@ jobs:
       # Only attach to the actual GitHub Release when triggered by a published release
       - name: Upload to GitHub Release
         if: github.event_name == 'release'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: dist_installer/*
 
@@ -81,7 +81,7 @@ jobs:
       options: --privileged
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set version
         id: set_version
@@ -95,6 +95,11 @@ jobs:
           fi
           echo "APP_VERSION=$version" >> "$GITHUB_ENV"
           echo "app_version=$version" >> "$GITHUB_OUTPUT"
+      
+      - name: Create .setup file
+        shell: bash
+        run: |
+          touch ".setup"
 
       - name: Inject version into metainfo.xml
         run: |
@@ -110,14 +115,14 @@ jobs:
             io.github.ilwan07.Tube4Down
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Tube4Down-Flatpak-${{ steps.set_version.outputs.app_version }}
           path: Tube4Down-${{ steps.set_version.outputs.app_version }}.flatpak
 
       - name: Upload to GitHub Release
         if: github.event_name == 'release'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: Tube4Down-${{ steps.set_version.outputs.app_version }}.flatpak
 
@@ -125,10 +130,10 @@ jobs:
     runs-on: ubuntu-22.04   # older base for broader glibc compatibility for the resulting AppImage
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: "3.14"
 
@@ -152,12 +157,18 @@ jobs:
           fi
           echo "APP_VERSION=$version" >> "$GITHUB_ENV"
           echo "app_version=$version" >> "$GITHUB_OUTPUT"
+      
+      - name: Create .setup file
+        shell: bash
+        run: |
+          touch ".setup"
 
       - name: Assemble AppDir
         run: |
           mkdir -p AppDir/usr/bin
           cp dist/Tube4Down AppDir/usr/bin/Tube4Down
           cp -r assets AppDir/usr/bin/assets
+          cp .setup AppDir/usr/bin/.setup
           install -Dm755 build/appimage/AppRun AppDir/AppRun
           install -Dm644 build/appimage/io.github.ilwan07.Tube4Down.desktop AppDir/io.github.ilwan07.Tube4Down.desktop
           install -Dm644 assets/icon.png AppDir/io.github.ilwan07.Tube4Down.png
@@ -174,13 +185,13 @@ jobs:
             "Tube4Down-${{ steps.set_version.outputs.app_version }}-x86_64.AppImage"
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Tube4Down-AppImage-${{ steps.set_version.outputs.app_version }}
           path: Tube4Down-${{ steps.set_version.outputs.app_version }}-x86_64.AppImage
 
       - name: Upload to GitHub Release
         if: github.event_name == 'release'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: Tube4Down-${{ steps.set_version.outputs.app_version }}-x86_64.AppImage

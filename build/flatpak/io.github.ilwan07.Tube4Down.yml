@@ -40,9 +40,10 @@ modules:
   - name: tube4down
     buildsystem: simple
     build-commands:
-      # main script + assets
+      # main script + assets + .setup file
       - install -Dm755 Tube4Down.pyw /app/bin/Tube4Down.pyw
       - cp -r assets /app/bin/assets
+      - install -Dm644 .setup /app/bin/.setup
       # launcher wrapper
       - install -Dm755 build/flatpak/tube4down.sh /app/bin/tube4down
       # desktop integration

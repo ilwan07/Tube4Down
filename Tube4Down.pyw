@@ -79,7 +79,10 @@ if sys.platform == "win32":
     else:  # running as a portable app
         DATA_DIR = SCRIPT_DIR
 else:
-    DATA_DIR = os.path.join(os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share")), "Tube4Down")
+    if os.path.exists(os.path.join(SCRIPT_DIR, ".setup")):
+        DATA_DIR = os.path.join(os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share")), "Tube4Down")
+    else:
+        DATA_DIR = SCRIPT_DIR
 
 os.makedirs(DATA_DIR, exist_ok=True)
 os.chdir(DATA_DIR)
