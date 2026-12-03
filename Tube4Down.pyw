@@ -373,7 +373,9 @@ class YTDownloader(Qt.QMainWindow):
                 # convert the video to the desired format
                 if self.video_instance_file_type != self.format:
                     log.debug("Running ffmpeg on video stream...")
-                    subprocess.run([ffmpeg_path, "-i", f"cache/videos/{self.video_id}.{self.video_instance_file_type}", f"cache/videos/{self.video_id}.{self.format}"], env=clean_subprocess_env())
+                    cmd_list = [ffmpeg_path, "-i", f"cache/videos/{self.video_id}.{self.video_instance_file_type}", f"cache/videos/{self.video_id}.{self.format}"]
+                    log.info(subprocess.list2cmdline(cmd_list))
+                    subprocess.run(cmd_list, env=clean_subprocess_env())
                     log.debug("ffmpeg ran successfully on video")
                     os.remove(f"cache/videos/{self.video_id}.{self.video_instance_file_type}")
                     log.debug("Removed video from cache")
@@ -381,7 +383,9 @@ class YTDownloader(Qt.QMainWindow):
                 # convert the audio to the desired format
                 if self.audio_instance_file_type != self.format:
                     log.debug("Running ffmpeg on audio stream...")
-                    subprocess.run([ffmpeg_path, "-i", f"cache/audios/{self.video_id}.{self.audio_instance_file_type}", f"cache/audios/{self.video_id}.{self.format}"], env=clean_subprocess_env())
+                    cmd_list = [ffmpeg_path, "-i", f"cache/audios/{self.video_id}.{self.audio_instance_file_type}", f"cache/audios/{self.video_id}.{self.format}"]
+                    log.info(subprocess.list2cmdline(cmd_list))
+                    subprocess.run(cmd_list, env=clean_subprocess_env())
                     log.debug("ffmpeg ran successfully on audio")
                     os.remove(f"cache/audios/{self.video_id}.{self.audio_instance_file_type}")
                     log.debug("Removed audio from cache")
@@ -389,7 +393,9 @@ class YTDownloader(Qt.QMainWindow):
             else:  # video + audio
                 # merge the audio and video
                 log.debug("Running ffmpeg to merge audio and video streams")
-                subprocess.run([ffmpeg_path, "-i", f"cache/videos/{self.video_id}.{self.video_instance_file_type}", "-i", f"cache/audios/{self.video_id}.{self.audio_instance_file_type}", "-c", "copy", f"cache/media/{self.video_id}.{self.format}"], env=clean_subprocess_env())
+                cmd_list = [ffmpeg_path, "-i", f"cache/videos/{self.video_id}.{self.video_instance_file_type}", "-i", f"cache/audios/{self.video_id}.{self.audio_instance_file_type}", f"cache/media/{self.video_id}.{self.format}"]
+                log.info(subprocess.list2cmdline(cmd_list))
+                subprocess.run(cmd_list, env=clean_subprocess_env())
                 log.debug("ffmpeg ran successfully on audio/video merging")
                 os.remove(f"cache/videos/{self.video_id}.{self.video_instance_file_type}")
                 os.remove(f"cache/audios/{self.video_id}.{self.audio_instance_file_type}")
